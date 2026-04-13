@@ -1,0 +1,602 @@
+import { useState } from "react";
+
+const TEAM = {
+  Emon:   { role: "Marketing",      color: "#F5A623", bg: "#F5A62318", icon: "📣" },
+  Leon:   { role: "Finance",        color: "#5B9CF6", bg: "#5B9CF618", icon: "💼" },
+  Rounok: { role: "Merchandising",  color: "#4CD99A", bg: "#4CD99A18", icon: "🧵" },
+  Sabbir: { role: "Supply Chain",   color: "#E06B6B", bg: "#E06B6B18", icon: "🚚" },
+};
+
+const MINDSET = [
+  { icon: "⚡", title: "Speed First", desc: "Setup-এ বেশি সময় নষ্ট নয়। Day 1 থেকেই buyer contact শুরু।" },
+  { icon: "🎯", title: "1 Order = Success", desc: "এই মাসের একটাই target — ১টা confirmed order। বাকি সব সেকেন্ডারি।" },
+  { icon: "🔁", title: "Old Contacts = Gold", desc: "আগের buyer/factory contacts reactivate করো। Cold outreach পরে।" },
+  { icon: "📊", title: "Daily Accountability", desc: "প্রতিদিন সন্ধ্যা ৭টায় ৫ মিনিট WhatsApp update — কে কী করলো।" },
+];
+
+const WEEKS = [
+  {
+    id: 0,
+    week: "Week 1",
+    label: "REACTIVATION",
+    days: "Apr 14–20",
+    color: "#F5A623",
+    goal: "পুরনো সব connections জাগাও। Factory ready করো। Digital presence ৪৮ ঘণ্টায় live করো।",
+    tasks: [
+      {
+        day: "Day 1–2",
+        title: "পুরনো Buyer List বের করো",
+        urgent: true,
+        owner: ["Emon", "Rounok"],
+        actions: [
+          "আগের সব buyer contacts একটা spreadsheet-এ ঢালো (email, WhatsApp, LinkedIn)",
+          "কার সাথে শেষ কথা হয়েছিল সেটা note করো — কতদিন আগে",
+          "Hot (৬ মাসের মধ্যে contact) / Warm (৬–১২ মাস) / Cold (১+ বছর) তিন ভাগ করো",
+          "Top 10 'Hot' buyer-কে আজকেই WhatsApp/email পাঠাও — simple reintroduction",
+        ],
+      },
+      {
+        day: "Day 1–2",
+        title: "Factory Reactivation",
+        urgent: true,
+        owner: ["Rounok", "Sabbir"],
+        actions: [
+          "আগের factory contacts-এ call/WhatsApp করো — এখন কী capacity আছে জিজ্ঞেস করো",
+          "কমপক্ষে ৫টা ready factory confirm করো (knitwear ও woven আলাদা আলাদা)",
+          "Factory-র current price list ও lead time update করো",
+          "কোন factory-র compliance certificate আছে সেটা confirm করো (BSCI/SEDEX/WRAP)",
+        ],
+      },
+      {
+        day: "Day 2–3",
+        title: "Digital Presence ৪৮ ঘণ্টায় Live",
+        urgent: true,
+        owner: ["Emon"],
+        actions: [
+          "LinkedIn Company Page update/reactivate করো — নতুন banner, description, contact",
+          "সবার LinkedIn personal profile 'Open to work' বন্ধ করো, proper job title দাও",
+          "Company email reactivate করো (rabexon.com domain চালু থাকলে ভালো)",
+          "১টা strong 'We're Back' LinkedIn post দাও — আড়ম্বর ছাড়া, professional",
+        ],
+      },
+      {
+        day: "Day 3–5",
+        title: "Financial Restart",
+        urgent: false,
+        owner: ["Leon"],
+        actions: [
+          "Bank account active আছে কিনা confirm করো, dormant হলে reactivate করো",
+          "আগের cost sheet templates update করো (2026 fabric/CM rates দিয়ে)",
+          "Running cost estimate তৈরি করো — এই মাসে কত টাকা লাগবে",
+          "Commission structure finalize করো (যদি না থাকে) — buyer এনে দিলে % কত",
+        ],
+      },
+      {
+        day: "Day 5–7",
+        title: "Company Profile Pack",
+        urgent: false,
+        owner: ["Emon", "Rounok"],
+        actions: [
+          "Rabexon company profile PDF বানাও (max 6 slides: Who we are, What we do, Factories, Compliance, Team, Contact)",
+          "Factory capability cards আপডেট করো (capacity, product type, certifications)",
+          "আগের order/shipment ছবি থাকলে সেগুলো collect করো (portfolio হিসেবে)",
+          "WhatsApp-এ পাঠানোর মতো ছোট intro message তৈরি করো (3–4 line)",
+        ],
+      },
+    ],
+    accountability: "প্রতিদিন রাত ৮টায় WhatsApp group-এ: আজকে কে কার সাথে contact করলাম? কত জন reply দিলো?",
+  },
+  {
+    id: 1,
+    week: "Week 2",
+    label: "AGGRESSIVE OUTREACH",
+    days: "Apr 21–27",
+    color: "#4CD99A",
+    goal: "প্রতিদিন minimum ১০টা buyer contact। কমপক্ষে ৩–৫টা serious inquiry তৈরি করো।",
+    tasks: [
+      {
+        day: "Day 8–10",
+        title: "Warm Buyer Outreach Blitz",
+        urgent: true,
+        owner: ["Emon", "Rounok"],
+        actions: [
+          "Hot + Warm list-এর সবাইকে email বা WhatsApp করো — company profile attach করো",
+          "Message: 'Rabexon relaunch করেছি, এখন আরো ভালো capacity ও faster lead time নিয়ে আসছি'",
+          "LinkedIn-এ পুরনো buyer connections-এ DM করো (InMail বা সরাসরি message)",
+          "প্রতিদিন ৫টা নতুন LinkedIn connection request — buying house/brand/retailer-এর লোক",
+        ],
+      },
+      {
+        day: "Day 8–10",
+        title: "Sample Preparation শুরু",
+        urgent: true,
+        owner: ["Rounok", "Sabbir"],
+        actions: [
+          "২–৩টা trending style identify করো (SS26 বা AW26 যেটা relevant)",
+          "Factory-কে sample development-এ দাও — ১ সপ্তাহের মধ্যে চাই",
+          "Sample-এর photo/video ready হলে সাথে সাথে buyer-দের পাঠাবে",
+          "Sample cost & bulk costing একসাথে ready রাখো",
+        ],
+      },
+      {
+        day: "Day 10–12",
+        title: "New Buyer Cold Outreach",
+        urgent: false,
+        owner: ["Emon"],
+        actions: [
+          "LinkedIn-এ EU/USA/Canada-র 20 জন Sourcing Manager / Buying Manager identify করো",
+          "Personalized connection request + short message পাঠাও (template না, সত্যিকারের personal)",
+          "Alibaba/Global Sources-এ company profile update করো",
+          "৫টা 'we buy garments from Bangladesh' Facebook/LinkedIn group-এ যোগ দাও",
+        ],
+      },
+      {
+        day: "Day 12–14",
+        title: "Costing Readiness",
+        urgent: false,
+        owner: ["Leon", "Rounok"],
+        actions: [
+          "কমপক্ষে ৩টা product category-র জন্য ready cost sheet তৈরি রাখো",
+          "যেকোনো inquiry আসলে ২৪ ঘণ্টার মধ্যে costing দেওয়ার সিস্টেম বানাও",
+          "Factory-র revised price list ধরে CM + fabric + accessories + freight আলাদা করো",
+          "Buyer-এর জন্য simple quotation template বানাও (PDF format)",
+        ],
+      },
+    ],
+    accountability: "Weekly Review (রবিবার ৭ PM): কতজন contact করা হলো? কতজন reply দিলো? কতটা serious inquiry?",
+  },
+  {
+    id: 2,
+    week: "Week 3",
+    label: "CONVERT TO MEETING",
+    days: "Apr 28–May 4",
+    color: "#5B9CF6",
+    goal: "Inquiry-কে meeting-এ convert করো। কমপক্ষে ২–৩টা virtual/physical meeting confirm করো।",
+    tasks: [
+      {
+        day: "Day 15–17",
+        title: "Inquiry Follow-Up & Meeting Set",
+        urgent: true,
+        owner: ["Emon", "Rounok"],
+        actions: [
+          "যারা reply দিয়েছে তাদের সাথে ২৪ ঘণ্টার মধ্যে follow-up করো",
+          "Google Meet বা Zoom meeting set করো — 'আমাদের latest samples দেখাতে চাই'",
+          "Meeting-এর আগে: company profile + sample photos + factory profile pack পাঠাও",
+          "Inquiry tracker spreadsheet maintain করো — কার কোথায় আছে, next action কী",
+        ],
+      },
+      {
+        day: "Day 15–17",
+        title: "Sample Photos & Lookbook",
+        urgent: true,
+        owner: ["Rounok", "Emon"],
+        actions: [
+          "Sample ready হলে professional photo তোলো (সাদা background, proper lighting)",
+          "WhatsApp-able ছোট lookbook PDF বানাও (৫–৬ পাতা, সিম্পল)",
+          "প্রতিটা style-এর সাথে bulk price range উল্লেখ করো",
+          "Video clip বানাও sample-এর — buyers এটা দেখতে বেশি পছন্দ করে",
+        ],
+      },
+      {
+        day: "Day 17–19",
+        title: "Buyer Meeting Execution",
+        urgent: true,
+        owner: ["Emon", "Rounok", "Sabbir"],
+        actions: [
+          "Meeting-এ Emon (marketing/pitch) + Rounok (product/merchandising) দুজন থাকো",
+          "Meeting agenda: Intro → Company capability → Factory tour (virtual) → Sample review → Pricing → Next steps",
+          "Sabbir meeting-এ supply chain & lead time questions-এর জন্য standby-তে থাকো",
+          "Meeting শেষে ২৪ ঘণ্টার মধ্যে summary email পাঠাও (thank you + next step)",
+        ],
+      },
+      {
+        day: "Day 19–21",
+        title: "Aggressive Follow-Up System",
+        urgent: false,
+        owner: ["Emon"],
+        actions: [
+          "Reply না দিলে ৩ দিন পর একটা follow-up করো — সবার জন্য আলাদা message",
+          "'আমরা এই style-এ আগ্রহী buyer পেয়েছি, আপনি কি এখনও interested?' — urgency তৈরি করো",
+          "LinkedIn-এ company page-এ industry update post দাও (visibility বাড়াতে)",
+          "যারা completely cold — তাদের ছেড়ে দাও, নতুন 10 জন add করো pipeline-এ",
+        ],
+      },
+    ],
+    accountability: "Mid-Month Check (বুধবার): কতটা meeting হলো? কোনটা order-এর কাছাকাছি? Team-এর morale কেমন?",
+  },
+  {
+    id: 3,
+    week: "Week 4",
+    label: "CLOSE THE ORDER",
+    days: "May 5–11",
+    color: "#E06B6B",
+    goal: "এই সপ্তাহে ১টা order confirm করতে হবে। সবকিছু এই একটা লক্ষ্যে।",
+    tasks: [
+      {
+        day: "Day 22–24",
+        title: "PI / Order Negotiation",
+        urgent: true,
+        owner: ["Emon", "Leon", "Rounok"],
+        actions: [
+          "সবচেয়ে interested buyer-এর সাথে final negotiation করো — price, quantity, delivery",
+          "Leon: final costing review করো — কত নিচে গেলে লাভ থাকবে সেটা Emon-কে জানাও",
+          "Proforma Invoice (PI) draft করো — buyer confirm করলে সাথে সাথে পাঠাতে পারবে",
+          "'এই order-এ আমরা বিশেষ priority দেবো' বলো — buyers priority treatment পছন্দ করে",
+        ],
+      },
+      {
+        day: "Day 22–24",
+        title: "Factory Slot Secure করো",
+        urgent: true,
+        owner: ["Rounok", "Sabbir"],
+        actions: [
+          "Order confirm হওয়ার আগেই factory-র সাথে কথা বলো — slot হোল্ড করে রাখো",
+          "Tentative production date দাও buyer-কে — এটা confidence তৈরি করে",
+          "Raw material (fabric/accessories) sourcing pre-check করো",
+          "Lead time confirm করো — sample থেকে shipment পর্যন্ত কত দিন",
+        ],
+      },
+      {
+        day: "Day 24–27",
+        title: "Order Confirmation & Documentation",
+        urgent: true,
+        owner: ["Emon", "Leon", "Sabbir"],
+        actions: [
+          "Buyer-এর PO (Purchase Order) বা email confirmation পাও",
+          "Leon: advance payment টার্ম negotiate করো (৩০% advance হলেই কাজ শুরু)",
+          "Sabbir: shipment date, Incoterm (FOB/CIF), port confirm করো",
+          "Order confirmation সবার সাথে celebrate করো — team morale অনেক জরুরি!",
+        ],
+      },
+      {
+        day: "Day 27–30",
+        title: "Month-End Review & Pipeline",
+        urgent: false,
+        owner: ["Emon", "Leon", "Rounok", "Sabbir"],
+        actions: [
+          "পুরো মাসের review করো — কী শিখলাম, কী কাজ করলো, কী করেনি",
+          "Order পেলে: production follow-up plan তৈরি করো",
+          "Order না পেলেও: closest prospect-কে নিয়ে Month 2-র plan করো",
+          "Month 2-তে কোন buyer-দের focus করবো সেটা decide করো",
+        ],
+      },
+    ],
+    accountability: "Final Week Daily Check-in: 'Order কোথায় আছে?' — সবাই জানবে, সবাই push করবে।",
+  },
+];
+
+const DAILY_RITUALS = [
+  { time: "৯:০০ AM", title: "Morning Kickoff", desc: "প্রত্যেকে নিজের আজকের ৩টা TOP task WhatsApp-এ লিখবে", owner: "All" },
+  { time: "১:০০ PM", title: "Midday Sync", desc: "কোনো urgent buyer reply বা issue আছে? — ৫ মিনিটের WhatsApp check", owner: "All" },
+  { time: "৭:০০ PM", title: "Evening Update", desc: "আজকে কী করলাম? কোথায় আটকে আছি? — ৩ লাইনে update", owner: "All" },
+  { time: "রবিবার", title: "Weekly Review", desc: "৩০ মিনিটের video call — numbers দেখো, next week plan করো", owner: "All 4" },
+];
+
+const ORDER_PIPELINE = [
+  { stage: "Contact করা হয়েছে", target: "50+ buyers", week: "W1–W2", color: "#F5A623" },
+  { stage: "Reply পেয়েছি", target: "15–20 buyers", week: "W2", color: "#F5D623" },
+  { stage: "Serious Inquiry", target: "5–8 buyers", week: "W2–W3", color: "#4CD99A" },
+  { stage: "Meeting হয়েছে", target: "3–4 buyers", week: "W3", color: "#5B9CF6" },
+  { stage: "Negotiation চলছে", target: "1–2 buyers", week: "W3–W4", color: "#9B6CF6" },
+  { stage: "Order Confirmed ✓", target: "1 order", week: "W4", color: "#E06B6B" },
+];
+
+export default function RabexonRelaunch() {
+  const [tab, setTab] = useState(0);
+  const [openTask, setOpenTask] = useState(null);
+  const [section, setSection] = useState("plan"); // plan | pipeline | rituals
+
+  const w = WEEKS[tab];
+
+  return (
+    <div style={{ fontFamily: "'Trebuchet MS', sans-serif", background: "#060B14", minHeight: "100vh", color: "#DDD8CC" }}>
+
+      {/* TOP HEADER */}
+      <div style={{
+        background: "linear-gradient(180deg, #0C1525 0%, #060B14 100%)",
+        padding: "28px 28px 20px",
+        borderBottom: "1px solid rgba(255,255,255,0.07)",
+      }}>
+        <div style={{ maxWidth: 860 }}>
+          <div style={{ fontSize: "10px", letterSpacing: "4px", color: "#F5A623", fontFamily: "monospace", marginBottom: "6px" }}>
+            RABEXON LIMITED — RELAUNCH PLAYBOOK 2026
+          </div>
+          <h1 style={{ margin: "0 0 4px", fontSize: "clamp(20px, 3.5vw, 32px)", fontWeight: 800, color: "#F0EAE0", letterSpacing: "-0.5px" }}>
+            30-Day Order Mission
+          </h1>
+          <p style={{ margin: 0, fontSize: "13px", color: "#6A6458" }}>
+            Apr 14 → May 11 &nbsp;·&nbsp; 1 Confirmed Order Target &nbsp;·&nbsp; 4-Member Team
+          </p>
+          {/* Team chips */}
+          <div style={{ display: "flex", gap: "8px", marginTop: "14px", flexWrap: "wrap" }}>
+            {Object.entries(TEAM).map(([name, t]) => (
+              <div key={name} style={{
+                background: t.bg, border: 1px solid ${t.color}44,
+                borderRadius: "20px", padding: "4px 12px", fontSize: "12px",
+                color: t.color, display: "flex", alignItems: "center", gap: "5px",
+              }}>
+                {t.icon} <b>{name}</b> <span style={{ opacity: 0.6, fontSize: "10px" }}>/ {t.role}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* MINDSET STRIP */}
+      <div style={{
+        display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+        gap: "1px", background: "rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.07)",
+      }}>
+        {MINDSET.map((m, i) => (
+          <div key={i} style={{ background: "#060B14", padding: "14px 16px" }}>
+            <div style={{ fontSize: "20px", marginBottom: "4px" }}>{m.icon}</div>
+            <div style={{ fontSize: "12px", fontWeight: "700", color: "#F0EAE0", marginBottom: "3px" }}>{m.title}</div>
+            <div style={{ fontSize: "11px", color: "#6A6458", lineHeight: "1.5" }}>{m.desc}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* NAV */}
+      <div style={{
+        display: "flex", gap: "0", background: "#0A0F1C",
+        borderBottom: "1px solid rgba(255,255,255,0.06)", padding: "0 24px",
+      }}>
+        {["plan","pipeline","rituals"].map(s => (
+          <button key={s} onClick={() => setSection(s)} style={{
+            background: "none", border: "none", cursor: "pointer",
+            padding: "12px 20px", fontSize: "12px", letterSpacing: "1px",
+            fontFamily: "monospace", textTransform: "uppercase",
+            color: section === s ? "#F5A623" : "#5A5448",
+            borderBottom: section === s ? "2px solid #F5A623" : "2px solid transparent",
+            transition: "all 0.15s",
+          }}>
+            {s === "plan" ? "📋 Week Plan" : s === "pipeline" ? "🎯 Order Pipeline" : "⏰ Daily Rituals"}
+          </button>
+        ))}
+      </div>
+
+      {/* CONTENT */}
+      <div style={{ padding: "24px", maxWidth: 860 }}>
+
+        {/* ===== PLAN ===== */}
+        {section === "plan" && (
+          <>
+            {/* Week Tabs */}
+            <div style={{ display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
+              {WEEKS.map((wk, i) => (
+                <button key={i} onClick={() => { setTab(i); setOpenTask(null); }} style={{
+                  background: tab === i ? wk.color + "20" : "rgba(255,255,255,0.03)",
+                  border: 1px solid ${tab === i ? wk.color : "rgba(255,255,255,0.08)"},
+                  borderRadius: "8px", cursor: "pointer", padding: "8px 14px", textAlign: "left",
+                }}>
+                  <div style={{ fontSize: "9px", fontFamily: "monospace", color: tab === i ? wk.color : "#5A5448", letterSpacing: "1px" }}>
+                    {wk.days}
+                  </div>
+                  <div style={{ fontSize: "12px", fontWeight: "700", color: tab === i ? wk.color : "#8A8478", marginTop: "2px" }}>
+                    {wk.week}
+                  </div>
+                  <div style={{ fontSize: "10px", color: tab === i ? wk.color + "BB" : "#4A4438", letterSpacing: "1px", fontFamily: "monospace" }}>
+                    {wk.label}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Week Goal */}
+            <div style={{
+              background: w.color + "12", border: 1px solid ${w.color}33,
+              borderRadius: "10px", padding: "14px 18px", marginBottom: "20px",
+              display: "flex", gap: "12px", alignItems: "flex-start",
+            }}>
+              <div style={{ fontSize: "22px", marginTop: "1px" }}>🎯</div>
+              <div>
+                <div style={{ fontSize: "10px", fontFamily: "monospace", color: w.color, letterSpacing: "2px", marginBottom: "4px" }}>
+                  WEEK GOAL
+                </div>
+                <div style={{ fontSize: "14px", color: "#E0DAC8", lineHeight: "1.5" }}>{w.goal}</div>
+              </div>
+            </div>
+
+            {/* Tasks */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {w.tasks.map((task, ti) => {
+                const open = openTask === ti;
+                return (
+                  <div key={ti} style={{
+                    background: open ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.02)",
+                    border: 1px solid ${open ? w.color + "50" : "rgba(255,255,255,0.07)"},
+                    borderRadius: "10px", overflow: "hidden",
+                  }}>
+                    <button onClick={() => setOpenTask(open ? null : ti)} style={{
+                      width: "100%", background: "none", border: "none", cursor: "pointer",
+                      padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", textAlign: "left",
+                    }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, flexWrap: "wrap" }}>
+                        {task.urgent && (
+                          <span style={{
+                            background: "#E06B6B20", color: "#E06B6B", fontSize: "9px",
+                            padding: "2px 7px", borderRadius: "4px", fontFamily: "monospace",
+                            border: "1px solid #E06B6B33", flexShrink: 0, letterSpacing: "1px",
+                          }}>URGENT</span>
+                        )}
+                        <span style={{ fontSize: "10px", fontFamily: "monospace", color: w.color, flexShrink: 0 }}>{task.day}</span>
+                        <span style={{ fontSize: "14px", fontWeight: "700", color: "#E8E0D0" }}>{task.title}</span>
+                        <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+                          {task.owner.map(n => (
+                            <span key={n} style={{
+                              fontSize: "10px", padding: "1px 7px", borderRadius: "20px",
+                              color: TEAM[n].color, background: TEAM[n].bg,
+                              border: 1px solid ${TEAM[n].color}33,
+                            }}>{TEAM[n].icon} {n}</span>
+                          ))}
+                        </div>
+                      </div>
+                      <span style={{ color: open ? w.color : "#4A4438", fontSize: "18px", flexShrink: 0 }}>{open ? "▲" : "▼"}</span>
+                    </button>
+
+                    {open && (
+                      <div style={{ padding: "0 16px 16px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                        <div style={{ paddingTop: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                          {task.actions.map((a, ai) => (
+                            <div key={ai} style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
+                              <div style={{
+                                width: "20px", height: "20px", borderRadius: "4px",
+                                background: w.color + "20", border: 1px solid ${w.color}33,
+                                display: "flex", alignItems: "center", justifyContent: "center",
+                                flexShrink: 0, marginTop: "1px",
+                              }}>
+                                <span style={{ fontSize: "9px", fontFamily: "monospace", color: w.color }}>{ai + 1}</span>
+                              </div>
+                              <span style={{ fontSize: "13px", color: "#C8C0B0", lineHeight: "1.6" }}>{a}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Accountability */}
+            <div style={{
+              marginTop: "16px", padding: "12px 16px",
+              background: "#0A0F1C", borderRadius: "8px",
+              border: "1px solid rgba(255,255,255,0.06)",
+              display: "flex", gap: "10px", alignItems: "flex-start",
+            }}>
+              <span style={{ fontSize: "18px" }}>🔔</span>
+              <div>
+                <div style={{ fontSize: "10px", fontFamily: "monospace", color: "#F5A623", marginBottom: "3px", letterSpacing: "1px" }}>
+                  ACCOUNTABILITY CHECK
+                </div>
+                <div style={{ fontSize: "12px", color: "#7A7468" }}>{w.accountability}</div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ===== PIPELINE ===== */}
+        {section === "pipeline" && (
+          <div>
+            <div style={{ fontSize: "14px", color: "#8A8478", marginBottom: "20px", lineHeight: "1.6" }}>
+              এটা তোমাদের <b style={{ color: "#F0EAE0" }}>Order Funnel</b> — buyer যত নিচে নামবে, order তত কাছে।
+              প্রতি সপ্তাহে top-এ নতুন যোগ করো, নিচে push করো।
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {ORDER_PIPELINE.map((stage, i) => (
+                <div key={i} style={{
+                  background: rgba(255,255,255,0.02),
+                  border: 1px solid ${stage.color}33,
+                  borderRadius: "10px", padding: "16px 20px",
+                  display: "flex", alignItems: "center", gap: "16px",
+                }}>
+                  <div style={{
+                    width: "36px", height: "36px", borderRadius: "50%",
+                    background: stage.color + "20", border: 2px solid ${stage.color}50,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: "13px", fontWeight: "800", color: stage.color, flexShrink: 0,
+                    fontFamily: "monospace",
+                  }}>{i + 1}</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: "14px", fontWeight: "700", color: "#E8E0D0", marginBottom: "3px" }}>{stage.stage}</div>
+                    <div style={{ fontSize: "11px", color: "#6A6458", fontFamily: "monospace" }}>Target: {stage.week}</div>
+                  </div>
+                  <div style={{
+                    background: stage.color + "20", border: 1px solid ${stage.color}40,
+                    borderRadius: "20px", padding: "4px 14px",
+                    fontSize: "13px", fontWeight: "700", color: stage.color, whiteSpace: "nowrap",
+                  }}>{stage.target}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{
+              marginTop: "20px", padding: "16px 18px",
+              background: "rgba(201,168,76,0.06)", border: "1px solid rgba(201,168,76,0.2)",
+              borderRadius: "10px",
+            }}>
+              <div style={{ fontSize: "11px", fontFamily: "monospace", color: "#F5A623", marginBottom: "8px", letterSpacing: "2px" }}>
+                💡 PIPELINE RULE
+              </div>
+              <div style={{ fontSize: "13px", color: "#A0988A", lineHeight: "1.7" }}>
+                Funnel সবসময় চালু রাখতে হবে। ১টা buyer নিচে গেলে ওপরে ৩টা নতুন যোগ করো।
+                <br />সপ্তাহে একবার রবিবার সবাই মিলে দেখবে — কোন stage-এ কে কে আছে।
+                <br /><b style={{ color: "#F0EAE0" }}>Week 4-এ যদি pipeline-এ কেউ না থাকে, order impossible।</b> তাই Week 1–2 সবচেয়ে important।
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ===== RITUALS ===== */}
+        {section === "rituals" && (
+          <div>
+            <div style={{ fontSize: "14px", color: "#8A8478", marginBottom: "20px", lineHeight: "1.6" }}>
+              Team active রাখার জন্য এই ৪টা daily/weekly ritual <b style={{ color: "#F0EAE0" }}>mandatory</b> — skip করলে হবে না।
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "24px" }}>
+              {DAILY_RITUALS.map((r, i) => (
+                <div key={i} style={{
+                  background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)",
+                  borderRadius: "10px", padding: "16px 18px",
+                  display: "flex", gap: "16px", alignItems: "flex-start",
+                }}>
+                  <div style={{
+                    background: "rgba(245,166,35,0.15)", border: "1px solid rgba(245,166,35,0.3)",
+                    borderRadius: "8px", padding: "6px 10px",
+                    fontSize: "12px", fontFamily: "monospace", color: "#F5A623",
+                    flexShrink: 0, fontWeight: "700", textAlign: "center", minWidth: "60px",
+                  }}>{r.time}</div>
+                  <div>
+                    <div style={{ fontSize: "14px", fontWeight: "700", color: "#E8E0D0", marginBottom: "4px" }}>{r.title}</div>
+                    <div style={{ fontSize: "13px", color: "#7A7468", lineHeight: "1.5" }}>{r.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Team Rules */}
+            <div style={{
+              background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)",
+              borderRadius: "10px", padding: "18px",
+            }}>
+              <div style={{ fontSize: "11px", fontFamily: "monospace", color: "#F5A623", letterSpacing: "2px", marginBottom: "14px" }}>
+                ⚡ TEAM RULES — সবাই agree করবে
+              </div>
+              {[
+                ["🚫 No ghosting", "কেউ সারাদিন WhatsApp-এ missing থাকতে পারবে না। কিছু হলে জানাবে।"],
+                ["✅ 24hr response", "কোনো buyer reply দিলে ২৪ ঘণ্টার মধ্যে respond করতে হবে।"],
+                ["📝 Update = Respect", "Daily evening update না দিলে পরের দিন সকালে explain করতে হবে।"],
+                ["🎯 Order = Priority", "যদি কোনো serious buyer call করে — যে-ই হোক, সাথে সাথে response করতে হবে।"],
+                ["🤝 Celebrate small wins", "১টা reply, ১টা meeting, ১টা sample approval — সবকিছু group-এ share করো।"],
+              ].map(([rule, desc], i) => (
+                <div key={i} style={{
+                  padding: "10px 0", borderBottom: i < 4 ? "1px solid rgba(255,255,255,0.05)" : "none",
+                  display: "flex", gap: "12px",
+                }}>
+                  <div style={{ fontSize: "13px", fontWeight: "700", color: "#E8E0D0", minWidth: "120px", flexShrink: 0 }}>{rule}</div>
+                  <div style={{ fontSize: "13px", color: "#6A6458" }}>{desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+      </div>
+
+      {/* BOTTOM BANNER */}
+      <div style={{
+        margin: "0 24px 24px", padding: "14px 18px",
+        background: "linear-gradient(135deg, rgba(245,166,35,0.08) 0%, rgba(76,217,154,0.04) 100%)",
+        border: "1px solid rgba(245,166,35,0.2)", borderRadius: "10px",
+        display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px",
+      }}>
+        <div style={{ fontSize: "14px", color: "#E0DAC8", fontWeight: "600" }}>
+          🏆 &nbsp; Mission: <span style={{ color: "#F5A623" }}>১টা Confirmed Order</span> — May 11-এর মধ্যে
+        </div>
+        <div style={{ fontSize: "11px", fontFamily: "monospace", color: "#4A4438" }}>
+          EMON · LEON · ROUNOK · SABBIR
+        </div>
+      </div>
+    </div>
+  );
+}
